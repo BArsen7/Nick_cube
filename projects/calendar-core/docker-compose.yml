@@ -1,0 +1,18 @@
+services:
+  calendar-core:
+    build: .
+    container_name: calendar-core
+    restart: always
+    ports:
+      - "8003:8003"
+    volumes:
+      - /mnt/ssd/db/calendar.db:/app/data/calendar.db
+    environment:
+      - TZ=Europe/Moscow
+      - OLLAMA_URL=http://ollama:11434
+    networks:
+      - cube-net
+
+networks:
+  cube-net:
+    external: true

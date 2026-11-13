@@ -1,0 +1,30 @@
+services:
+  iot-core:
+    build: .
+    container_name: iot-core
+    restart: always
+    ports:
+      - "8004:8004"
+    volumes:
+      - /mnt/ssd/db/iot_devices.db:/app/data/iot_devices.db
+    environment:
+      - TZ=Europe/Moscow
+    networks:
+      - cube-net
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: mosquitto
+    restart: always
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto/config:/mosquitto/config
+      - ./mosquitto/data:/mosquitto/data
+      - ./mosquitto/log:/mosquitto/log
+    networks:
+      - cube-net
+
+networks:
+  cube-net:
+    external: true

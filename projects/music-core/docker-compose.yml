@@ -1,0 +1,23 @@
+services:
+  music-core:
+    build: .
+    container_name: music-core
+    restart: always
+    ports:
+      - "8001:8001"
+    volumes:
+      - /mnt/ssd/data/music_library:/music:ro
+      - /mnt/ssd/db/music.db:/app/data/music.db
+      - /run/pipewire-0:/run/pipewire-0:ro
+      - /tmp/mpv-cube-socket:/tmp/mpv-cube-socket
+    environment:
+      - TZ=Europe/Moscow
+      - PULSE_SERVER=unix:/run/pipewire-0
+      - MUSIC_LIBRARY_PATH=/music
+    privileged: true
+    networks:
+      - cube-net
+
+networks:
+  cube-net:
+    external: true

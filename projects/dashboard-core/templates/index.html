@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Чудо-Куб Dashboard</title>
+    <link rel="stylesheet" href="/static/css/output.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-gray-900 text-gray-100 font-inter antialiased" x-data="{ sidebarOpen: false, activeModule: 'overview' }">
+
+    <!-- Top Bar -->
+    <header class="bg-gray-800 border-b border-gray-700 sticky top-0 z-50">
+        <div class="flex items-center justify-between px-4 py-3">
+            <div class="flex items-center gap-3">
+                <button @click="sidebarOpen = !sidebarOpen" class="lg:hidden text-gray-400 hover:text-white">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+                <h1 class="text-xl font-bold text-white">🧊 Чудо-Куб</h1>
+                <span class="text-sm text-gray-400 hidden sm:inline">Open Executive Dashboard</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <!-- System Metrics -->
+                <div class="flex items-center gap-3 text-sm" hx-get="/api/system/status" hx-trigger="every 5s" hx-target="#system-stats">
+                    <span class="flex items-center gap-1">
+                        <span class="w-2 h-2 rounded-full bg-green-500"></span>
+                        <span id="cpu-metric" class="font-mono">--%</span>
+                    </span>
+                    <span id="ram-metric" class="font-mono text-gray-400">--/-- GB</span>
+                    <span id="temp-metric" class="font-mono text-gray-400">--°C</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex">
+        <!-- Sidebar -->
+        <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'" class="fixed lg:translate-x-0 inset-y-0 left-0 z-40 w-64 bg-gray-800 border-r border-gray-700 transform transition-transform duration-200 ease-in-out lg:static lg:block">
+            <nav class="p-4 space-y-1">
+                <a href="#" @click="activeModule = 'overview'" :class="activeModule === 'overview' ? 'bg-blue-600' : 'text-gray-300 hover:bg-gray-700'" class="flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                    Обзор
+                </a>
+                <a href="#" @click="activeModule = 'ai'" :class="activeModule === 'ai' ? 'bg-blue-600' : 'text-gray-300 hover:bg-gray-700'" class="flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+                    AI Ассистент
+                </a>
+                <a href="#" @click="activeModule = 'music'" :class="activeModule === 'music' ? 'bg-blue-600' : 'text-gray-300 hover:bg-gray-700'" class="flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path></svg>
+                    Музыка
+                </a>
+                <a href="#" @click="activeModule = 'calendar'" :class="activeModule === 'calendar' ? 'bg-blue-600' : 'text-gray-300 hover:bg-gray-700'" class="flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    Календарь
+                </a>
+                <a href="#" @click="activeModule = 'led'" :class="activeModule === 'led' ? 'bg-blue-600' : 'text-gray-300 hover:bg-gray-700'" class="flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+                    Подсветка
+                </a>
+                <a href="#" @click="activeModule = 'iot'" :class="activeModule === 'iot' ? 'bg-blue-600' : 'text-gray-300 hover:bg-gray-700'" class="flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"></path></svg>
+                    IoT
+                </a>
+                <a href="#" @click="activeModule = 'timers'" :class="activeModule === 'timers' ? 'bg-blue-600' : 'text-gray-300 hover:bg-gray-700'" class="flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Часы и таймеры
+                </a>
+                <a href="#" @click="activeModule = 'services'" :class="activeModule === 'services' ? 'bg-blue-600' : 'text-gray-300 hover:bg-gray-700'" class="flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"></path></svg>
+                    Сервисы
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Overlay for mobile -->
+        <div x-show="sidebarOpen" @click="sidebarOpen = false" class="fixed inset-0 bg-black bg-opacity-50 z-30 lg:hidden"></div>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-4 lg:p-6">
+            
+            <!-- Overview Module -->
+            <section x-show="activeModule === 'overview'" class="space-y-6">
+                <h2 class="text-2xl font-bold">Обзор системы</h2>
+                
+                <!-- Service Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" id="service-cards">
+                    <template x-for="service in services" :key="service.slug">
+                        <div class="bg-gray-800 rounded-lg p-4 border border-gray-700" :id="'service-' + service.slug">
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-3 h-3 rounded-full" :class="service.status === 'running' ? 'bg-green-500' : service.status === 'stopped' ? 'bg-gray-500' : 'bg-red-500'"></span>
+                                    <h3 class="text-lg font-semibold" x-text="service.name"></h3>
+                                </div>
+                                <a :href="'http://localhost:' + service.port" target="_blank" class="text-gray-400 hover:text-white">↗</a>
+                            </div>
+                            <div class="text-sm text-gray-400 space-y-1 mb-3">
+                                <div>Порт: <code class="text-xs bg-gray-900 px-2 py-0.5 rounded text-blue-300" x-text="':' + service.port"></code></div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-gray-500">Путь:</span>
+                                    <code class="text-xs bg-gray-900 px-2 py-0.5 rounded text-blue-300" x-text="service.path"></code>
+                                    <button @click="navigator.clipboard.writeText(service.path)" class="text-gray-400 hover:text-white" title="Копировать">📋</button>
+                                </div>
+                            </div>
+                            <div class="flex gap-2">
+                                <button :hx-post="'/api/services/' + service.slug + '/start'" hx-swap="outerHTML" class="px-3 py-1 bg-green-600 hover:bg-green-700 rounded text-sm" :disabled="service.status === 'running'">▶</button>
+                                <button :hx-post="'/api/services/' + service.slug + '/stop'" hx-swap="outerHTML" hx-confirm="Остановить?" class="px-3 py-1 bg-red-600 hover:bg-red-700 rounded text-sm" :disabled="service.status === 'stopped'">⏹</button>
+                                <button :hx-post="'/api/services/' + service.slug + '/restart'" hx-swap="outerHTML" class="px-3 py-1 bg-yellow-600 hover:bg-yellow-700 rounded text-sm">🔄</button>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- System Stats -->
+                <div id="system-stats" class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
+                        <div class="text-sm text-gray-400">CPU</div>
+                        <div class="text-2xl font-bold font-mono" id="cpu-display">--%</div>
+                    </div>
+                    <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
+                        <div class="text-sm text-gray-400">RAM</div>
+                        <div class="text-2xl font-bold font-mono" id="ram-display">--/-- GB</div>
+                    </div>
+                    <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
+                        <div class="text-sm text-gray-400">Температура</div>
+                        <div class="text-2xl font-bold font-mono" id="temp-display">--°C</div>
+                    </div>
+                    <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
+                        <div class="text-sm text-gray-400">Uptime</div>
+                        <div class="text-2xl font-bold font-mono" id="uptime-display">--</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- AI Chat Module -->
+            <section x-show="activeModule === 'ai'" class="space-y-6">
+                <h2 class="text-2xl font-bold">AI Ассистент</h2>
+                <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
+                    <div id="chat-messages" class="space-y-3 max-h-96 overflow-y-auto mb-4">
+                        <div class="text-gray-400 italic">Чат с AI-ассистентом...</div>
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="text" id="chat-input" placeholder="Введите сообщение..." class="flex-1 bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 focus:outline-none focus:border-blue-500">
+                        <button @click="sendChatMessage()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg">Отправить</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Music Module -->
+            <section x-show="activeModule === 'music'" class="space-y-6">
+                <h2 class="text-2xl font-bold">Музыка</h2>
+                <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <div class="text-lg font-semibold" id="music-track">Нет трека</div>
+                            <div class="text-sm text-gray-400" id="music-artist">—</div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button @click="playMusic()" class="px-4 py-2 bg-green-600 hover:bg-green-700 rounded-lg">▶ Play</button>
+                            <button @click="pauseMusic()" class="px-4 py-2 bg-yellow-600 hover:bg-yellow-700 rounded-lg">⏸ Pause</button>
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="text-sm text-gray-400">Громкость</div>
+                        <input type="range" min="0" max="100" value="80" @input="setVolume($event.target.value)" class="w-full">
+                    </div>
+                </div>
+            </section>
+
+            <!-- LED Module -->
+            <section x-show="activeModule === 'led'" class="space-y-6">
+                <h2 class="text-2xl font-bold">LED Подсветка</h2>
+                <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+                        <button @click="setLedEffect('idle')" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg">Idle</button>
+                        <button @click="setLedEffect('listening')" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-700 rounded-lg">Listening</button>
+                        <button @click="setLedEffect('thinking')" class="px-4 py-2 bg-yellow-600 hover:bg-yellow-700 rounded-lg">Thinking</button>
+                        <button @click="setLedEffect('speaking')" class="px-4 py-2 bg-green-600 hover:bg-green-700 rounded-lg">Speaking</button>
+                        <button @click="setLedEffect('visualizer')" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 rounded-lg">Visualizer</button>
+                        <button @click="setLedEffect('notification')" class="px-4 py-2 bg-red-600 hover:bg-red-700 rounded-lg">Notification</button>
+                        <button @click="setLedEffect('error')" class="px-4 py-2 bg-red-800 hover:bg-red-900 rounded-lg">Error</button>
+                        <button @click="clearLed()" class="px-4 py-2 bg-gray-600 hover:bg-gray-700 rounded-lg">Clear</button>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="text-sm text-gray-400">Яркость</div>
+                        <input type="range" min="0" max="100" value="80" @input="setLedBrightness($event.target.value)" class="w-full">
+                    </div>
+                </div>
+            </section>
+
+            <!-- IoT Module -->
+            <section x-show="activeModule === 'iot'" class="space-y-6">
+                <h2 class="text-2xl font-bold">IoT Устройства</h2>
+                <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
+                    <div class="flex gap-2 mb-4">
+                        <button @click="loadDevices()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg">Загрузить устройства</button>
+                    </div>
+                    <div id="iot-devices" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                        <div class="text-gray-400 italic">Нажмите "Загрузить устройства"</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Timers Module -->
+            <section x-show="activeModule === 'timers'" class="space-y-6">
+                <h2 class="text-2xl font-bold">Часы и Таймеры</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Timer -->
+                    <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
+                        <h3 class="text-lg font-semibold mb-3">Таймер</h3>
+                        <div class="space-y-2 mb-4">
+                            <input type="number" id="timer-duration" placeholder="Минуты" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2">
+                            <button @click="createTimer()" class="w-full px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg">Создать таймер</button>
+                        </div>
+                        <div id="timers-list" class="space-y-2">
+                            <div class="text-gray-400 italic">Нет активных таймеров</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Stopwatch -->
+                    <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
+                        <h3 class="text-lg font-semibold mb-3">Секундомер</h3>
+                        <div class="text-3xl font-mono text-center mb-4" id="stopwatch-display">00:00:00</div>
+                        <div class="flex gap-2">
+                            <button @click="startStopwatch()" class="flex-1 px-4 py-2 bg-green-600 hover:bg-green-700 rounded-lg">Start</button>
+                            <button @click="pauseStopwatch()" class="flex-1 px-4 py-2 bg-yellow-600 hover:bg-yellow-700 rounded-lg">Pause</button>
+                            <button @click="resetStopwatch()" class="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 rounded-lg">Reset</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Services Module -->
+            <section x-show="activeModule === 'services'" class="space-y-6">
+                <h2 class="text-2xl font-bold">Сервисы</h2>
+                <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
+                    <div id="services-list" class="space-y-3">
+                        <template x-for="service in services" :key="service.slug">
+                            <div class="flex items-center justify-between p-3 bg-gray-700 rounded-lg">
+                                <div>
+                                    <div class="font-semibold" x-text="service.name"></div>
+                                    <div class="text-sm text-gray-400" x-text="'Порт: ' + service.port"></div>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button :hx-post="'/api/services/' + service.slug + '/start'" hx-swap="none" class="px-3 py-1 bg-green-600 hover:bg-green-700 rounded text-sm" :disabled="service.status === 'running'">▶</button>
+                                    <button :hx-post="'/api/services/' + service.slug + '/stop'" hx-swap="none" class="px-3 py-1 bg-red-600 hover:bg-red-700 rounded text-sm" :disabled="service.status === 'stopped'">⏹</button>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Global Player -->
+    <footer class="fixed bottom-0 left-0 right-0 bg-gray-800 border-t border-gray-700 px-4 py-2" x-show="activeModule === 'music'">
+        <div class="flex items-center justify-between">
+            <div>
+                <div class="text-sm font-semibold" id="global-player-track">Нет трека</div>
+                <div class="text-xs text-gray-400" id="global-player-artist">—</div>
+            </div>
+            <div class="flex items-center gap-4">
+                <button class="text-gray-400 hover:text-white">⏮</button>
+                <button class="text-white text-xl">▶</button>
+                <button class="text-gray-400 hover:text-white">⏭</button>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="text-gray-400">🔊</span>
+                <input type="range" min="0" max="100" value="80" @input="setVolume($event.target.value)" class="w-24">
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Данные сервисов из сервера
+        const services = {{ services|tojson }};
+        const system = {{ system|tojson }};
+
+        // Alpine.js компонент
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('dashboard', () => ({
+                services: services,
+                system: system,
+                
+                // Чат
+                async sendChatMessage() {
+                    const input = document.getElementById('chat-input');
+                    const message = input.value.trim();
+                    if (!message) return;
+                    
+                    const messagesDiv = document.getElementById('chat-messages');
+                    messagesDiv.innerHTML += `<div class="bg-blue-600 rounded-lg p-2 self-end ml-auto max-w-xs">${message}</div>`;
+                    input.value = '';
+                    
+                    // TODO: отправка на сервер
+                },
+                
+                // Музыка
+                async playMusic() {
+                    // TODO: запуск музыки
+                    alert('Play music');
+                },
+                async pauseMusic() {
+                    // TODO: пауза музыки
+                    alert('Pause music');
+                },
+                async setVolume(value) {
+                    await fetch('/api/audio/volume', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({level: parseInt(value)})
+                    });
+                },
+                
+                // LED
+                async setLedEffect(effect) {
+                    await fetch('/api/led/set', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({effect: effect})
+                    });
+                },
+                async setLedBrightness(value) {
+                    await fetch('/api/led/set', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({brightness: parseInt(value)})
+                    });
+                },
+                async clearLed() {
+                    await fetch('/api/led/clear', {method: 'POST'});
+                },
+                
+                // IoT
+                async loadDevices() {
+                    const response = await fetch('/api/devices');
+                    const data = await response.json();
+                    const container = document.getElementById('iot-devices');
+                    
+                    if (data.items && data.items.length > 0) {
+                        container.innerHTML = data.items.map(device => `
+                            <div class="bg-gray-700 rounded-lg p-3">
+                                <div class="font-semibold">${device.name}</div>
+                                <div class="text-sm text-gray-400">${device.device_type}</div>
+                                <div class="text-sm text-gray-400">Статус: ${device.state?.online ? 'Online' : 'Offline'}</div>
+                            </div>
+                        `).join('');
+                    }
+                },
+                
+                // Таймеры
+                async createTimer() {
+                    const duration = parseInt(document.getElementById('timer-duration').value);
+                    if (!duration) return;
+                    
+                    await fetch('/api/timers', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({
+                            name: 'Таймер',
+                            duration_minutes: duration
+                        })
+                    });
+                },
+                
+                // Секундомер
+                async startStopwatch() {
+                    await fetch('/api/stopwatches/start', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({name: 'Stopwatch'})
+                    });
+                },
+                async pauseStopwatch() {
+                    // TODO
+                },
+                async resetStopwatch() {
+                    // TODO
+                },
+            }));
+        });
+
+        // Обновление системной статистики
+        async function updateSystemStats() {
+            try {
+                const response = await fetch('/api/system/status');
+                const data = await response.json();
+                
+                document.getElementById('cpu-display').textContent = Math.round(data.cpu_percent || 0) + '%';
+                document.getElementById('cpu-metric').textContent = Math.round(data.cpu_percent || 0) + '%';
+                
+                const ram = data.memory || {};
+                document.getElementById('ram-display').textContent = (ram.used || 0) + '/' + (ram.total || 0) + ' GB';
+                document.getElementById('ram-metric').textContent = (ram.used || 0) + '/' + (ram.total || 0) + ' GB';
+                
+                document.getElementById('temp-display').textContent = Math.round(data.temperature || 0) + '°C';
+                document.getElementById('temp-metric').textContent = Math.round(data.temperature || 0) + '°C';
+                document.getElementById('uptime-display').textContent = data.uptime || '--';
+            } catch (error) {
+                console.error('Ошибка обновления статистики:', error);
+            }
+        }
+
+        // Обновление каждые 5 секунд
+        updateSystemStats();
+        setInterval(updateSystemStats, 5000);
+    </script>
+</body>
+</html>

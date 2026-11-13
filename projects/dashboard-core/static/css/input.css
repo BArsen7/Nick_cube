@@ -1,0 +1,24 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    body {
+        @apply font-inter;
+    }
+    code {
+        @apply font-mono;
+    }
+}
+
+@layer components {
+    .btn-primary {
+        @apply px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg text-white transition-colors;
+    }
+    .btn-secondary {
+        @apply px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-white transition-colors;
+    }
+    .card {
+        @apply bg-gray-800 rounded-lg p-4 border border-gray-700;
+    }
+}

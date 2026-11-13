@@ -1,0 +1,101 @@
+services:
+  ai-core:
+    name: "AI Ассистент"
+    icon: "bot"
+    type: "docker_compose"
+    project_dir: "/mnt/ssd/projects/dashboard/ai-core"
+    compose_file: "docker-compose.yml"
+    port: 8002
+    description: "Локальный голосовой ИИ-ассистент"
+    autostart: true
+    health_check_url: "/api/status"
+    critical: true
+
+  music-core:
+    name: "Музыкальный Сервер"
+    icon: "music"
+    type: "docker_compose"
+    project_dir: "/mnt/ssd/projects/dashboard/music-core"
+    compose_file: "docker-compose.yml"
+    port: 8001
+    description: "Hi-Fi музыка с рекомендациями"
+    autostart: true
+    health_check_url: "/api/music/library/stats"
+
+  calendar-core:
+    name: "Личный Календарь"
+    icon: "calendar"
+    type: "docker_compose"
+    project_dir: "/mnt/ssd/projects/dashboard/calendar-core"
+    compose_file: "docker-compose.yml"
+    port: 8003
+    description: "Календарь с NLP и напоминаниями"
+    autostart: true
+    health_check_url: "/api/stats/overview"
+
+  iot-core:
+    name: "IoT Контроллер"
+    icon: "plug"
+    type: "docker_compose"
+    project_dir: "/mnt/ssd/projects/dashboard/iot-core"
+    compose_file: "docker-compose.yml"
+    port: 8004
+    description: "Управление умным домом"
+    autostart: true
+    health_check_url: "/api/stats/overview"
+
+  led-core:
+    name: "LED Контроллер"
+    icon: "lightbulb"
+    type: "docker_compose"
+    project_dir: "/mnt/ssd/projects/dashboard/led-core"
+    compose_file: "docker-compose.yml"
+    port: 8005
+    description: "RGB матрица 8×8"
+    autostart: true
+    health_check_url: "/api/led/status"
+
+  ollama:
+    name: "Ollama LLM"
+    icon: "brain"
+    type: "docker_compose"
+    project_dir: "/mnt/ssd/projects/shared/ollama"
+    compose_file: "docker-compose.yml"
+    port: 11434
+    description: "Локальная LLM"
+    autostart: true
+    health_check_url: "/api/tags"
+
+  kontent-zavod:
+    name: "Контент-Завод"
+    icon: "factory"
+    type: "docker_compose"
+    project_dir: "/mnt/ssd/projects/kontent-zavod"
+    compose_file: "docker-compose.yml"
+    port: 8000
+    description: "Автопилот для соцсетей"
+    autostart: false
+    health_check_url: "/api/status"
+
+  photosite:
+    name: "Фото Портфолио"
+    icon: "camera"
+    type: "docker_compose"
+    project_dir: "/mnt/ssd/projects/photosite"
+    compose_file: "docker-compose.yml"
+    port: 8080
+    description: "Сайт-портфолио фотографа"
+    autostart: false
+    health_check_url: "/"
+
+  dashboard:
+    name: "Dashboard"
+    icon: "layout-dashboard"
+    type: "docker_compose"
+    project_dir: "/mnt/ssd/projects/dashboard/dashboard-core"
+    compose_file: "docker-compose.yml"
+    port: 80
+    description: "Центр управления системой"
+    autostart: true
+    health_check_url: "/api/system/status"
+    critical: true

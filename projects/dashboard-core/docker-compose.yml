@@ -1,0 +1,25 @@
+services:
+  dashboard:
+    build: .
+    container_name: dashboard
+    restart: always
+    ports:
+      - "80:80"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ../services.yaml:/app/services.yaml:ro
+      - /mnt/ssd/db/dashboard.db:/app/data/dashboard.db
+      - /sys/class/thermal:/sys/class/thermal:ro
+    environment:
+      - TZ=Europe/Moscow
+      - DASHBOARD_USERNAME=admin
+    env_file:
+      - .env
+    group_add:
+      - ${DOCKER_GID:-999}
+    networks:
+      - cube-net
+
+networks:
+  cube-net:
+    external: true

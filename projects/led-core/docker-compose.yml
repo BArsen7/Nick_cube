@@ -1,0 +1,21 @@
+services:
+  led-core:
+    build: .
+    container_name: led-core
+    restart: always
+    privileged: true
+    ports:
+      - "8005:8005"
+    volumes:
+      - /mnt/ssd/db/led.db:/app/data/led.db
+      - /dev/spidev0.0:/dev/spidev0.0
+    devices:
+      - /dev/spidev0.0:/dev/spidev0.0
+    environment:
+      - TZ=Europe/Moscow
+    networks:
+      - cube-net
+
+networks:
+  cube-net:
+    external: true

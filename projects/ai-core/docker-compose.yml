@@ -1,0 +1,41 @@
+services:
+  ai-core:
+    build: .
+    container_name: ai-core
+    restart: always
+    ports:
+      - "8002:8002"
+    volumes:
+      - ./models:/app/models
+      - /mnt/ssd/db/ai_context.db:/app/data/ai_context.db
+      - /dev/snd:/dev/snd
+    devices:
+      - /dev/snd:/dev/snd
+    group_add:
+      - audio
+    environment:
+      - TZ=Europe/Moscow
+      - OLLAMA_URL=http://ollama:11434
+    networks:
+      - cube-net
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    restart: always
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+      - OLLAMA_KEEP_ALIVE=-1
+    networks:
+      - cube-net
+
+networks:
+  cube-net:
+    external: true
+
+volumes:
+  ollama_data:

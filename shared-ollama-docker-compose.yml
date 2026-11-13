@@ -1,0 +1,25 @@
+# Ollama — общий LLM-сервис для всех контейнеров
+# Размещается в /mnt/ssd/projects/shared/ollama/
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    restart: always
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+      - /mnt/ssd/docker/ollama:/root/.ollama  # Модели на SSD
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+      - OLLAMA_KEEP_ALIVE=-1  # Не выгружать модель из памяти
+    networks:
+      - cube-net
+
+networks:
+  cube-net:
+    external: true
+
+volumes:
+  ollama_data:
